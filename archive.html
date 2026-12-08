@@ -29,7 +29,7 @@
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     .card-shadow { box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04); }
-    .card-shadow:hover { box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.07); }
+    .card-shadow:hover { box-shadow: 0 12px 24px -6px rgba(0, 0, 0, 0.08); }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -43,12 +43,18 @@
         </div>
         <div>
           <h1 class="font-display font-bold text-base sm:text-lg leading-none tracking-tight">Data Molusca</h1>
-          <p id="itemCount" class="text-[11px] text-neutral-400 mt-0.5">Memuat data...</p>
+          <p id="itemCount" class="text-[11px] text-neutral-400 mt-0.5">Memuat...</p>
         </div>
       </div>
 
       <div class="flex items-center gap-2">
-        <button onclick="fetchItems(true)" title="Refresh Data"
+        <a id="sheetLinkBtn" href="#" target="_blank" rel="noopener" title="Buka Google Sheet"
+          class="hidden p-2.5 rounded-xl border border-neutral-200 text-neutral-600 hover:bg-neutral-100 active:scale-95 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+          </svg>
+        </a>
+        <button onclick="fetchItems(true)" title="Refresh"
           class="p-2.5 rounded-xl border border-neutral-200 text-neutral-600 hover:bg-neutral-100 active:scale-95 transition">
           <svg id="refreshIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
@@ -59,7 +65,7 @@
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
           </svg>
-          Tambah Barang
+          Tambah
         </button>
       </div>
     </div>
@@ -124,13 +130,13 @@
     <!-- Empty State -->
     <div id="emptyState" class="hidden text-center py-20">
       <p class="text-sm font-medium text-neutral-500">Barang tidak ditemukan</p>
-      <p class="text-xs text-neutral-400 mt-1">Coba kata kunci lain atau tambah data baru</p>
+      <p class="text-xs text-neutral-400 mt-1">Ubah kata kunci atau tambah data baru</p>
     </div>
   </main>
 
   <!-- Floating Mobile Button -->
   <button onclick="openFormModal()"
-    class="sm:hidden fixed bottom-5 right-5 z-30 w-13 h-13 px-4 py-3.5 rounded-2xl bg-neutral-900 text-white shadow-lg flex items-center gap-2 text-xs font-medium active:scale-95 transition">
+    class="sm:hidden fixed bottom-5 right-5 z-30 px-4 py-3.5 rounded-2xl bg-neutral-900 text-white shadow-lg flex items-center gap-2 text-xs font-medium active:scale-95 transition">
     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
       <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
     </svg>
@@ -138,7 +144,7 @@
   </button>
 
   <!-- Detail Modal -->
-  <div id="detailModal" class="hidden fixed inset-0 z-40 bg-black/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="closeModalOnBg(event, 'detailModal')">
+  <div id="detailModal" class="hidden fixed inset-0 z-40 bg-black/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="closeModalOnBg(event, 'detailModal')">
     <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl max-h-[90vh] flex flex-col">
       <div class="relative aspect-square bg-neutral-100 max-h-80 w-full flex items-center justify-center overflow-hidden">
         <img id="detailImg" src="" alt="" class="w-full h-full object-cover" />
@@ -157,14 +163,18 @@
           <h2 id="detailNama" class="font-display font-bold text-xl text-neutral-900 mt-0.5"></h2>
         </div>
 
-        <div class="grid grid-cols-2 gap-2.5">
-          <div class="bg-neutral-50 border border-neutral-200/70 rounded-xl p-3">
+        <div class="grid grid-cols-3 gap-2">
+          <div class="bg-neutral-50 border border-neutral-200/70 rounded-xl p-2.5">
             <p class="text-[10px] uppercase tracking-wider text-neutral-400">Size</p>
-            <p id="detailSize" class="text-xs font-semibold text-neutral-800 mt-0.5">-</p>
+            <p id="detailSize" class="text-xs font-semibold text-neutral-800 mt-0.5 truncate">-</p>
           </div>
-          <div class="bg-neutral-50 border border-neutral-200/70 rounded-xl p-3">
+          <div class="bg-neutral-50 border border-neutral-200/70 rounded-xl p-2.5">
+            <p class="text-[10px] uppercase tracking-wider text-neutral-400">Volume</p>
+            <p id="detailMl" class="text-xs font-semibold text-neutral-800 mt-0.5 truncate">-</p>
+          </div>
+          <div class="bg-neutral-50 border border-neutral-200/70 rounded-xl p-2.5">
             <p class="text-[10px] uppercase tracking-wider text-neutral-400">Warna</p>
-            <p id="detailWarna" class="text-xs font-semibold text-neutral-800 mt-0.5">-</p>
+            <p id="detailWarna" class="text-xs font-semibold text-neutral-800 mt-0.5 truncate">-</p>
           </div>
         </div>
 
@@ -195,7 +205,7 @@
   </div>
 
   <!-- Add / Edit Form Modal -->
-  <div id="formModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="closeModalOnBg(event, 'formModal')">
+  <div id="formModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="closeModalOnBg(event, 'formModal')">
     <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between mb-4">
         <h3 id="formTitle" class="font-display font-bold text-lg">Tambah Barang</h3>
@@ -206,19 +216,18 @@
         </button>
       </div>
 
-      <form id="itemForm" onsubmit="handleFormSubmit(event)" class="space-y-3.5">
+      <form id="itemForm" onsubmit="handleFormSubmit(event)" class="space-y-3">
         <input type="hidden" id="formMode" value="create" />
 
         <!-- Photo Upload Box -->
         <div>
-          <label class="block text-[11px] font-medium text-neutral-500 mb-1.5">Foto Barang (Upload ke Drive)</label>
           <label for="fotoInput" class="flex flex-col items-center justify-center w-full h-36 rounded-2xl border border-dashed border-neutral-300 bg-neutral-50 hover:bg-neutral-100/70 cursor-pointer overflow-hidden relative transition">
             <img id="fotoPreview" src="" alt="" class="hidden w-full h-full object-cover" />
             <div id="fotoPlaceholder" class="text-center px-4">
               <svg class="w-6 h-6 text-neutral-400 mx-auto mb-1" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
               </svg>
-              <span class="text-xs text-neutral-500 font-medium">Pilih atau ambil foto</span>
+              <span class="text-xs text-neutral-500 font-medium">Upload Foto Barang</span>
             </div>
             <input id="fotoInput" type="file" accept="image/*" class="hidden" onchange="handlePhotoSelect(event)" />
           </label>
@@ -226,61 +235,69 @@
 
         <div class="grid grid-cols-3 gap-2.5">
           <div>
-            <label class="block text-[11px] font-medium text-neutral-500 mb-1">ID (Opsional)</label>
+            <label class="block text-[11px] font-medium text-neutral-500 mb-1">ID</label>
             <input id="fieldId" type="text" placeholder="Auto"
               class="w-full px-3 py-2 text-xs bg-neutral-50 border border-neutral-200 rounded-xl outline-none focus:border-neutral-900" />
           </div>
           <div class="col-span-2">
             <label class="block text-[11px] font-medium text-neutral-500 mb-1">Nama Barang *</label>
-            <input id="fieldNama" type="text" required placeholder="Contoh: Box Hampers Hardbox"
+            <input id="fieldNama" type="text" required placeholder="Botol Reed Diffuser"
               class="w-full px-3 py-2 text-xs bg-neutral-50 border border-neutral-200 rounded-xl outline-none focus:border-neutral-900" />
           </div>
         </div>
 
-        <div class="grid grid-cols-3 gap-2.5">
+        <div class="grid grid-cols-2 gap-2.5">
           <div>
             <label class="block text-[11px] font-medium text-neutral-500 mb-1">Kategori</label>
-            <input id="fieldKategori" type="text" list="kategoriList" placeholder="Packaging"
+            <input id="fieldKategori" type="text" list="kategoriList" placeholder="Botol / Box"
               class="w-full px-3 py-2 text-xs bg-neutral-50 border border-neutral-200 rounded-xl outline-none focus:border-neutral-900" />
             <datalist id="kategoriList"></datalist>
           </div>
           <div>
+            <label class="block text-[11px] font-medium text-neutral-500 mb-1">Warna</label>
+            <input id="fieldWarna" type="text" placeholder="Amber / Bening"
+              class="w-full px-3 py-2 text-xs bg-neutral-50 border border-neutral-200 rounded-xl outline-none focus:border-neutral-900" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
             <label class="block text-[11px] font-medium text-neutral-500 mb-1">Size</label>
-            <input id="fieldSize" type="text" placeholder="25x25x10 cm"
+            <input id="fieldSize" type="text" placeholder="10x10x15 cm"
               class="w-full px-3 py-2 text-xs bg-neutral-50 border border-neutral-200 rounded-xl outline-none focus:border-neutral-900" />
           </div>
           <div>
-            <label class="block text-[11px] font-medium text-neutral-500 mb-1">Warna</label>
-            <input id="fieldWarna" type="text" placeholder="Sage / Gold"
+            <label class="block text-[11px] font-medium text-neutral-500 mb-1">Ukuran (ml)</label>
+            <input id="fieldMl" type="text" placeholder="250 ml"
               class="w-full px-3 py-2 text-xs bg-neutral-50 border border-neutral-200 rounded-xl outline-none focus:border-neutral-900" />
           </div>
         </div>
 
         <div>
           <label class="block text-[11px] font-medium text-neutral-500 mb-1">Deskripsi</label>
-          <textarea id="fieldDeskripsi" rows="2" placeholder="Catatan bahan, stok, atau detail..."
+          <textarea id="fieldDeskripsi" rows="2" placeholder="Catatan singkat..."
             class="w-full px-3 py-2 text-xs bg-neutral-50 border border-neutral-200 rounded-xl outline-none focus:border-neutral-900 resize-none"></textarea>
         </div>
 
         <details class="text-[11px] text-neutral-400">
-          <summary class="cursor-pointer select-none hover:text-neutral-600">Link Foto & Drive Manual (Opsional)</summary>
+          <summary class="cursor-pointer select-none hover:text-neutral-600">Link Foto & Drive Manual</summary>
           <div class="mt-2 space-y-2">
-            <input id="fieldLinkFoto" type="url" placeholder="Link Foto langsung..."
+            <input id="fieldLinkFoto" type="url" placeholder="Link Foto..."
               class="w-full px-3 py-2 text-xs text-neutral-800 bg-neutral-50 border border-neutral-200 rounded-xl outline-none" />
-            <input id="fieldLinkDrive" type="url" placeholder="Link File Google Drive..."
+            <input id="fieldLinkDrive" type="url" placeholder="Link File Drive..."
               class="w-full px-3 py-2 text-xs text-neutral-800 bg-neutral-50 border border-neutral-200 rounded-xl outline-none" />
           </div>
         </details>
 
         <button id="submitBtn" type="submit"
           class="w-full py-3 rounded-xl bg-neutral-900 hover:bg-neutral-800 text-white text-xs font-semibold transition active:scale-[0.99]">
-          Simpan Data
+          Simpan
         </button>
       </form>
     </div>
   </div>
 
-  <!-- Toast Notification -->
+  <!-- Toast -->
   <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full bg-neutral-900 text-white text-xs font-medium shadow-lg"></div>
 
   <script>
@@ -306,18 +323,23 @@
       if (manual) icon.classList.add('animate-spin');
 
       try {
-        const res = await fetch(SCRIPT_URL);
+        const res = await fetch(SCRIPT_URL, { redirect: 'follow' });
         const json = await res.json();
         if (json.status === 'success') {
           allItems = json.data || [];
+          if (json.sheetUrl) {
+            const sheetBtn = document.getElementById('sheetLinkBtn');
+            sheetBtn.href = json.sheetUrl;
+            sheetBtn.classList.remove('hidden');
+          }
           renderCategories();
           renderItems();
           if (manual) showToast('Data diperbarui');
         } else {
-          showToast('Gagal memuat: ' + (json.message || 'Error'));
+          showToast('Error: ' + (json.message || 'Gagal memuat'));
         }
       } catch (err) {
-        showToast('Koneksi bermasalah');
+        showToast('Gagal terhubung ke server');
       } finally {
         document.getElementById('skeletonGrid').classList.add('hidden');
         document.getElementById('productGrid').classList.remove('hidden');
@@ -359,6 +381,12 @@
       renderItems();
     }
 
+    function formatMl(val) {
+      const s = String(val || '').trim();
+      if (!s) return '';
+      return /^\d+([.,]\d+)?$/.test(s) ? `${s} ml` : s;
+    }
+
     function renderItems() {
       const query = document.getElementById('searchInput').value.trim().toLowerCase();
       const filtered = allItems.filter(item => {
@@ -380,6 +408,7 @@
       empty.classList.add('hidden');
       grid.innerHTML = filtered.map(item => {
         const imgUrl = formatDriveImg(item.link_foto);
+        const mlText = formatMl(item.ml);
         return `
           <div onclick="openDetailModal('${escapeHtml(item.id)}')"
             class="group bg-white rounded-2xl border border-neutral-200/70 overflow-hidden card-shadow cursor-pointer transition duration-200 flex flex-col">
@@ -399,6 +428,7 @@
                 </h2>
               </div>
               <div class="flex flex-wrap gap-1">
+                ${mlText ? `<span class="px-2 py-0.5 rounded-md bg-neutral-900 text-white text-[10px] font-medium">${escapeHtml(mlText)}</span>` : ''}
                 ${item.size ? `<span class="px-2 py-0.5 rounded-md bg-neutral-100 text-[10px] text-neutral-600">${escapeHtml(item.size)}</span>` : ''}
                 ${item.warna ? `<span class="px-2 py-0.5 rounded-md bg-neutral-100 text-[10px] text-neutral-600">${escapeHtml(item.warna)}</span>` : ''}
               </div>
@@ -429,6 +459,7 @@
       document.getElementById('detailKategori').textContent = item.kategori || 'Umum';
       document.getElementById('detailNama').textContent = item.nama_barang;
       document.getElementById('detailSize').textContent = item.size || '-';
+      document.getElementById('detailMl').textContent = formatMl(item.ml) || '-';
       document.getElementById('detailWarna').textContent = item.warna || '-';
 
       const descWrap = document.getElementById('detailDeskripsiWrap');
@@ -470,8 +501,9 @@
         document.getElementById('fieldId').readOnly = true;
         document.getElementById('fieldNama').value = item.nama_barang;
         document.getElementById('fieldKategori').value = item.kategori;
-        document.getElementById('fieldSize').value = item.size;
         document.getElementById('fieldWarna').value = item.warna;
+        document.getElementById('fieldSize').value = item.size;
+        document.getElementById('fieldMl').value = item.ml;
         document.getElementById('fieldDeskripsi').value = item.deskripsi;
         document.getElementById('fieldLinkFoto').value = item.link_foto;
         document.getElementById('fieldLinkDrive').value = item.link_drive_file;
@@ -541,15 +573,16 @@
       const mode = document.getElementById('formMode').value;
 
       btn.disabled = true;
-      btn.textContent = compressedBase64 ? 'Mengunggah foto ke Drive...' : 'Menyimpan...';
+      btn.textContent = compressedBase64 ? 'Mengunggah foto...' : 'Menyimpan...';
 
       const payload = {
         action: mode,
         id: document.getElementById('fieldId').value.trim(),
         nama_barang: document.getElementById('fieldNama').value.trim(),
         kategori: document.getElementById('fieldKategori').value.trim(),
-        size: document.getElementById('fieldSize').value.trim(),
         warna: document.getElementById('fieldWarna').value.trim(),
+        size: document.getElementById('fieldSize').value.trim(),
+        ml: document.getElementById('fieldMl').value.trim(),
         deskripsi: document.getElementById('fieldDeskripsi').value.trim(),
         link_foto: document.getElementById('fieldLinkFoto').value.trim(),
         link_drive_file: document.getElementById('fieldLinkDrive').value.trim(),
@@ -560,6 +593,8 @@
       try {
         const res = await fetch(SCRIPT_URL, {
           method: 'POST',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify(payload)
         });
         const json = await res.json();
@@ -569,13 +604,13 @@
           showToast(json.message || 'Tersimpan');
           await fetchItems();
         } else {
-          showToast('Gagal: ' + (json.message || 'Error'));
+          showToast('Error: ' + (json.message || 'Gagal simpan'));
         }
       } catch (err) {
         showToast('Gagal menyimpan data');
       } finally {
         btn.disabled = false;
-        btn.textContent = 'Simpan Data';
+        btn.textContent = 'Simpan';
       }
     }
 
@@ -587,6 +622,8 @@
       try {
         const res = await fetch(SCRIPT_URL, {
           method: 'POST',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({ action: 'delete', id })
         });
         const json = await res.json();
@@ -594,7 +631,7 @@
           showToast('Barang dihapus');
           await fetchItems();
         } else {
-          showToast('Gagal menghapus');
+          showToast('Gagal hapus');
         }
       } catch (err) {
         showToast('Koneksi gagal');
