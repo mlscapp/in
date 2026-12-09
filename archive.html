@@ -48,8 +48,8 @@
       </div>
 
       <div class="flex items-center gap-2">
-        <a id="sheetLinkBtn" href="#" target="_blank" rel="noopener" title="Buka Google Sheet"
-          class="hidden p-2.5 rounded-xl border border-neutral-200 text-neutral-600 hover:bg-neutral-100 active:scale-95 transition">
+        <a href="https://docs.google.com/spreadsheets/d/1cnDmazk63arPd3ZVaznL6OUF9YdXIB5ILIdfsB5iVy8/edit" target="_blank" rel="noopener" title="Buka Google Sheet"
+          class="p-2.5 rounded-xl border border-neutral-200 text-neutral-600 hover:bg-neutral-100 active:scale-95 transition">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
           </svg>
@@ -92,6 +92,9 @@
 
   <!-- Main Grid -->
   <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-5 pb-24">
+    <!-- Diagnostic Banner -->
+    <div id="errorBanner" class="hidden mb-4 p-3.5 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-xs leading-relaxed"></div>
+
     <!-- Loading Skeleton -->
     <div id="skeletonGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-4">
       <div class="bg-white rounded-2xl border border-neutral-200/70 overflow-hidden animate-pulse">
@@ -129,8 +132,8 @@
 
     <!-- Empty State -->
     <div id="emptyState" class="hidden text-center py-20">
-      <p class="text-sm font-medium text-neutral-500">Barang tidak ditemukan</p>
-      <p class="text-xs text-neutral-400 mt-1">Ubah kata kunci atau tambah data baru</p>
+      <p class="text-sm font-medium text-neutral-500">Belum ada data barang</p>
+      <p class="text-xs text-neutral-400 mt-1">Tekan tombol Tambah untuk input barang pertama</p>
     </div>
   </main>
 
@@ -298,7 +301,7 @@
   </div>
 
   <!-- Toast -->
-  <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full bg-neutral-900 text-white text-xs font-medium shadow-lg"></div>
+  <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 max-w-[90vw] text-center px-4 py-2.5 rounded-2xl bg-neutral-900 text-white text-xs font-medium shadow-lg"></div>
 
   <script>
     const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwAzfQ9AXrvdnh9ZFTgfQKOmElIUVXft4Zqw7edBKC-cvRsFKdoz8IHzvA3PvWQo0EQ6g/exec';
@@ -318,28 +321,50 @@
       });
     });
 
+    async function callAppsScript(options = {}) {
+      const res = await fetch(SCRIPT_URL, {
+        redirect: 'follow',
+        ...options
+      });
+      const raw = await res.text();
+      try {
+        return JSON.parse(raw);
+      } catch (e) {
+        if (raw.includes('accounts.google.com') || raw.includes('ServiceLogin')) {
+          throw new Error('Akses Apps Script terkunci. Pastikan Deploy > Who has access = Anyone.');
+        }
+        throw new Error('Respon Apps Script bukan JSON. Pastikan sudah Deploy > New version.');
+      }
+    }
+
+    function showErrorBanner(msg) {
+      const el = document.getElementById('errorBanner');
+      if (!msg) {
+        el.classList.add('hidden');
+        el.textContent = '';
+        return;
+      }
+      el.textContent = msg;
+      el.classList.remove('hidden');
+    }
+
     async function fetchItems(manual = false) {
       const icon = document.getElementById('refreshIcon');
       if (manual) icon.classList.add('animate-spin');
 
       try {
-        const res = await fetch(SCRIPT_URL, { redirect: 'follow' });
-        const json = await res.json();
+        const json = await callAppsScript();
         if (json.status === 'success') {
+          showErrorBanner('');
           allItems = json.data || [];
-          if (json.sheetUrl) {
-            const sheetBtn = document.getElementById('sheetLinkBtn');
-            sheetBtn.href = json.sheetUrl;
-            sheetBtn.classList.remove('hidden');
-          }
           renderCategories();
           renderItems();
           if (manual) showToast('Data diperbarui');
         } else {
-          showToast('Error: ' + (json.message || 'Gagal memuat'));
+          showErrorBanner('Error Sheet: ' + (json.message || 'Gagal memuat data'));
         }
       } catch (err) {
-        showToast('Gagal terhubung ke server');
+        showErrorBanner(err.message);
       } finally {
         document.getElementById('skeletonGrid').classList.add('hidden');
         document.getElementById('productGrid').classList.remove('hidden');
@@ -537,7 +562,7 @@
         const img = new Image();
         img.onload = () => {
           const canvas = document.createElement('canvas');
-          const MAX_DIM = 1200;
+          const MAX_DIM = 1000;
           let width = img.width;
           let height = img.height;
 
@@ -554,7 +579,7 @@
           const ctx = canvas.getContext('2d');
           ctx.drawImage(img, 0, 0, width, height);
 
-          compressedBase64 = canvas.toDataURL('image/jpeg', 0.82);
+          compressedBase64 = canvas.toDataURL('image/jpeg', 0.78);
           compressedMime = 'image/jpeg';
 
           const preview = document.getElementById('fotoPreview');
@@ -591,23 +616,24 @@
       };
 
       try {
-        const res = await fetch(SCRIPT_URL, {
+        const json = await callAppsScript({
           method: 'POST',
-          redirect: 'follow',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify(payload)
         });
-        const json = await res.json();
 
         if (json.status === 'success') {
           closeModal('formModal');
+          showErrorBanner('');
           showToast(json.message || 'Tersimpan');
           await fetchItems();
         } else {
           showToast('Error: ' + (json.message || 'Gagal simpan'));
+          showErrorBanner('Gagal simpan: ' + (json.message || 'Error'));
         }
       } catch (err) {
-        showToast('Gagal menyimpan data');
+        showToast(err.message);
+        showErrorBanner(err.message);
       } finally {
         btn.disabled = false;
         btn.textContent = 'Simpan';
@@ -620,21 +646,19 @@
       showToast('Menghapus...');
 
       try {
-        const res = await fetch(SCRIPT_URL, {
+        const json = await callAppsScript({
           method: 'POST',
-          redirect: 'follow',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({ action: 'delete', id })
         });
-        const json = await res.json();
         if (json.status === 'success') {
           showToast('Barang dihapus');
           await fetchItems();
         } else {
-          showToast('Gagal hapus');
+          showToast('Gagal hapus: ' + (json.message || ''));
         }
       } catch (err) {
-        showToast('Koneksi gagal');
+        showToast(err.message);
       }
     }
 
@@ -651,7 +675,7 @@
       t.textContent = msg;
       t.classList.remove('hidden');
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => t.classList.add('hidden'), 2600);
+      window._toastTimer = setTimeout(() => t.classList.add('hidden'), 3500);
     }
 
     function escapeHtml(str) {
